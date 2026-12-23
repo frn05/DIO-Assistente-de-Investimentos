@@ -132,3 +132,7 @@ Antes de enviar o link na plataforma:
 - [ ] Executar o RPA em modo local e, depois, com webhook.
 - [ ] Adicionar prints próprios da execução.
 - [ ] Confirmar que nenhum token, senha ou dado real foi incluído no repositório.
+
+## Workflow no n8n
+
+![Workflow completo](docs/images/workflow_completo.png)

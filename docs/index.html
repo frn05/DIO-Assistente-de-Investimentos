@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clientes fictícios | Assistente de Investimentos</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#5b6475; --line:#e3e8ef; --brand:#2457c5; }
+    body { font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; background:#f5f7fb; color:var(--ink); }
+    main { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    .panel { background:white; border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 8px 24px #1720330a; }
+    h1 { margin-top:0; } p { color:var(--muted); }
+    .table-wrap { overflow-x:auto; }
+    table { border-collapse:collapse; width:100%; min-width:620px; }
+    th,td { border-bottom:1px solid var(--line); padding:12px 14px; text-align:left; }
+    th { background:#f0f4fb; font-size:.9rem; }
+    tbody tr:last-child td { border-bottom:0; }
+    .tag { background:#e8efff; color:#2049a8; border-radius:999px; padding:4px 9px; font-size:.82rem; }
+    footer { margin-top:16px; font-size:.85rem; color:var(--muted); }
+  </style>
+</head>
+<body><main>
+  <section class="panel">
+    <h1>Lista de clientes</h1>
+    <p>Base fictícia para demonstração de automação RPA. Não contém dados reais.</p>
+    <div class="table-wrap"><table id="clientes">
+      <thead><tr><th>Nome</th><th>Email</th><th>Saldo</th><th>Perfil</th></tr></thead>
+      <tbody>
+        <tr><td class="nome">Ana Silva</td><td class="email">ana@email.com</td><td class="saldo">R$ 12.500,00</td><td class="perfil">Conservador</td></tr>
+        <tr><td class="nome">Bruno Lima</td><td class="email">bruno@email.com</td><td class="saldo">R$ 3.200,00</td><td class="perfil">Moderado</td></tr>
+        <tr><td class="nome">Carla Souza</td><td class="email">carla@email.com</td><td class="saldo">R$ 28.900,00</td><td class="perfil">Arrojado</td></tr>
+        <tr><td class="nome">Daniel Oliveira</td><td class="email">daniel@email.com</td><td class="saldo">R$ 850,00</td><td class="perfil">Conservador</td></tr>
+        <tr><td class="nome">Elena Rodrigues</td><td class="email">elena@email.com</td><td class="saldo">R$ 45.000,00</td><td class="perfil">Arrojado</td></tr>
+        <tr><td class="nome">Felipe Santos</td><td class="email">felipe@email.com</td><td class="saldo">R$ 7.800,00</td><td class="perfil">Moderado</td></tr>
+        <tr><td class="nome">Gabriela Costa</td><td class="email">gabriela@email.com</td><td class="saldo">R$ 1.500,00</td><td class="perfil">Conservador</td></tr>
+        <tr><td class="nome">Henrique Alves</td><td class="email">henrique@email.com</td><td class="saldo">R$ 22.300,00</td><td class="perfil">Moderado</td></tr>
+        <tr><td class="nome">Isabela Martins</td><td class="email">isabela@email.com</td><td class="saldo">R$ 500,00</td><td class="perfil">Conservador</td></tr>
+        <tr><td class="nome">João Pereira</td><td class="email">joao@email.com</td><td class="saldo">R$ 15.000,00</td><td class="perfil">Arrojado</td></tr>
+      </tbody>
+    </table></div>
+    <footer>Projeto acadêmico — valores e perfis exclusivamente ilustrativos.</footer>
+  </section>
+</main></body></html>

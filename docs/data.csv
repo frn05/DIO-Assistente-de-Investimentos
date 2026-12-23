@@ -1,0 +1,9 @@
+perfil,produto,minimo,risco,descricao
+Conservador,Tesouro Selic,500,Baixo,Título público pós-fixado com liquidez conforme regras vigentes
+Conservador,CDB com liquidez diária,1000,Baixo a moderado,Produto bancário sujeito às condições do emissor e cobertura aplicável
+Moderado,Tesouro IPCA+,1000,Moderado,Título público indexado à inflação com oscilação de preço antes do vencimento
+Moderado,CDB com prazo definido,1000,Moderado,Produto bancário com prazo e liquidez definidos na contratação
+Moderado,Fundo multimercado,5000,Moderado a alto,Fundo sujeito a estratégia e custos próprios
+Arrojado,ETF de ações,500,Alto,Produto de renda variável sujeito a oscilações de mercado
+Arrojado,Fundo de ações,1000,Alto,Fundo de renda variável sujeito a oscilações e custos
+Arrojado,ETF internacional,500,Alto,Exposição internacional sujeita a risco de mercado e câmbio

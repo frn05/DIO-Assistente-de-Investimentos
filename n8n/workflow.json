@@ -1,0 +1,314 @@
+{
+  "name": "DIO - Assistente de Investimentos com IA e RPA (versão adaptada)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "assistente-investimentos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000001",
+      "name": "Webhook - Receber clientes",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -900,
+        160
+      ],
+      "webhookId": "assistente-investimentos-adaptado"
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/SEU_USUARIO/SEU_REPOSITORIO/main/docs/data.csv",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "csv"
+            }
+          }
+        }
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000002",
+      "name": "HTTP Request - Buscar CSV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -650,
+        360
+      ],
+      "notes": "Após publicar o repositório, substitua SEU_USUARIO/SEU_REPOSITORIO pelo endereço real do seu GitHub. A URL deve abrir o CSV bruto."
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000003",
+      "name": "Merge - Clientes + CSV",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -400,
+        160
+      ],
+      "notes": "Combina o payload do webhook com o conteúdo CSV retornado pela requisição HTTP."
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.clientes",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000004",
+      "name": "Split Out - Um cliente por item",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -150,
+        160
+      ],
+      "notes": "Se o seu payload chegar sem a propriedade body, ajuste fieldToSplitOut para clientes. O script Python deste projeto envia JSON diretamente; em geral, o Webhook n8n coloca o conteúdo em body."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const item = $input.item.json;\nconst cliente = item['body.clientes'] ?? item.clientes ?? item;\nconst csv = String(item.csv ?? item.body?.csv ?? '');\nif (!cliente || !cliente.nome || !cliente.perfil) {\n  throw new Error('Dados do cliente ausentes. Confira o payload recebido pelo Webhook e o campo do Split Out.');\n}\nfunction parseCSV(text) {\n  const lines = text.trim().split(/\\\\r?\\\\n/);\n  if (lines.length < 2) return [];\n  const headers = lines.shift().split(',').map(s => s.trim());\n  return lines.map(line => {\n    const cols = line.split(',');\n    return Object.fromEntries(headers.map((h, i) => [h, (cols[i] ?? '').trim()]));\n  });\n}\nconst perfil = String(cliente.perfil).trim().toLowerCase();\nconst saldo = Number(cliente.saldo);\nconst opcoes = parseCSV(csv).filter(p =>\n  String(p.perfil).trim().toLowerCase() === perfil &&\n  Number(p.minimo) <= saldo\n);\nconst resumo = opcoes.length\n  ? opcoes.map(p => `- ${p.produto} | mínimo informado: R$ ${Number(p.minimo).toLocaleString('pt-BR')} | risco declarado na base: ${p.risco} | ${p.descricao}`).join('\\\\n')\n  : 'Nenhuma opção na base atende ao saldo mínimo para este perfil.';\nreturn {\n  json: {\n    nome: cliente.nome,\n    email: cliente.email,\n    saldo,\n    perfil: cliente.perfil,\n    opcoes,\n    prompt: `Você é um assistente educacional de investimentos. Escreva um e-mail em português brasileiro, claro, respeitoso e personalizado para ${cliente.nome}. Perfil informado: ${cliente.perfil}. Saldo de referência: R$ ${saldo.toLocaleString('pt-BR')}. Opções disponíveis na base (não invente outras):\\\\n${resumo}\\\\nExplique brevemente que são possibilidades para estudo, descreva riscos sem prometer retorno e recomende avaliar prazo, liquidez, custos e objetivos. Não dê ordem de compra/venda, não garanta rentabilidade e não diga que conhece a situação completa do cliente. Inclua aviso de que o texto é educativo e não constitui recomendação financeira individualizada. Produza assunto e corpo do e-mail em texto simples.`\n  }\n};"
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000005",
+      "name": "Code - Preparar prompt e filtrar opções",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        100,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-2.5-flash",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.prompt }}",
+              "role": "user"
+            }
+          ]
+        },
+        "simplify": true,
+        "jsonOutput": false,
+        "options": {
+          "systemMessage": "Você redige mensagens educativas sobre educação financeira. Use somente os dados fornecidos, não invente taxas, rentabilidades, garantias ou características. Nunca afirme que um produto é adequado com certeza. Não faça promessa de lucro. Responda em português brasileiro, com assunto e corpo de e-mail."
+        }
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000006",
+      "name": "Google Gemini - Message a model",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        360,
+        160
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini API account"
+        }
+      },
+      "notes": "Configure uma credencial Google Gemini API no n8n. Se sua versão apresentar outro nome de credencial, selecione a credencial Google Gemini disponível."
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_FROM_EMAIL || 'seu-email@exemplo.com' }}",
+        "toEmail": "={{ $('Code - Preparar prompt e filtrar opções').item.json.email }}",
+        "subject": "Assistente de Investimentos — informações para estudo",
+        "emailFormat": "text",
+        "text": "={{ typeof $json.content === 'string' ? $json.content : (typeof $json.text === 'string' ? $json.text : JSON.stringify($json)) }}",
+        "options": {}
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000007",
+      "name": "Send an Email - Enviar mensagem",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        620,
+        160
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP account"
+        }
+      },
+      "notes": "Configure credenciais SMTP antes de ativar. Faça primeiro um teste com seu próprio e-mail e dados fictícios."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: true, message: 'Processamento concluído. Confira os resultados da execução do workflow.', total: $items('Code - Preparar prompt e filtrar opções').length } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000008",
+      "name": "Respond to Webhook - Confirmar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Trigger\\nRecebe do RPA em Python um JSON com a lista de clientes.",
+        "height": 180,
+        "width": 220,
+        "color": 4
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000009",
+      "name": "Nota - Trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -940,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Process / Data Processing\\nBusca a base CSV publicada, combina os dados, separa os clientes e prepara opções + prompt para o Gemini.",
+        "height": 220,
+        "width": 1050,
+        "color": 5
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000010",
+      "name": "Nota - Process",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Action / Output\\nGemini redige a mensagem. SMTP envia o e-mail e o webhook devolve confirmação ao RPA.",
+        "height": 220,
+        "width": 420,
+        "color": 6
+      },
+      "id": "c9e7d6c1-1f84-44bd-9df7-100000000011",
+      "name": "Nota - Action",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        390,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - Receber clientes": {
+      "main": [
+        [
+          {
+            "node": "Merge - Clientes + CSV",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request - Buscar CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Buscar CSV": {
+      "main": [
+        [
+          {
+            "node": "Merge - Clientes + CSV",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge - Clientes + CSV": {
+      "main": [
+        [
+          {
+            "node": "Split Out - Um cliente por item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out - Um cliente por item": {
+      "main": [
+        [
+          {
+            "node": "Code - Preparar prompt e filtrar opções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Preparar prompt e filtrar opções": {
+      "main": [
+        [
+          {
+            "node": "Google Gemini - Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini - Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send an Email - Enviar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email - Enviar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook - Confirmar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "versionId": "e57a11e9-7c55-4f01-9a33-123456789012",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
